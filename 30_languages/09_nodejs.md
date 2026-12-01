@@ -59,6 +59,7 @@ nvm use v16.15.0
 
 # インストール可能なバージョン一覧
 nvm ls-remote
+nvm list available # windows版でのコマンド
 
 # エイリアス
 ## nvm alias エイリアス名 バージョン名 でエイリアスを作成し、バージョンを割り当てる
