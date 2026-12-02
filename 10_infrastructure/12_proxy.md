@@ -55,7 +55,7 @@ acl SSL_ports port 443                                                 # HTTPS�
 acl CONNECT method CONNECT                                             # HTTPSトンネルに使われる`CONNECT`メソッドをACLとして定義する
 
 http_access deny CONNECT !SSL_ports                                    # ポート`443`以外への`CONNECT`を拒否する
-http_access allow authenticated allowed_dst                            # 認証済で許可ドメインにも一致する通信を許可する
+http_access allow authenticated allowed_dst                            # 認証済で許可ドメインに一致する通信を許可する
 http_access deny all                                                   # 上記で許可されなかった通信をすべて拒否する
 
 cache deny all                                                         # Squidにキャッシュさせない
