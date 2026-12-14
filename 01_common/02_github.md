@@ -138,7 +138,7 @@ Password: YOUR_PERSONAL_ACCESS_TOKEN
 $\Large{\textsf{要対応}}$ 
 
 ```
-$\Large{\textsf{This works}}$
+$\Large{\textsf{要対応}}$
 ```
 
 $\Large{\color{red}\textsf{要対応(カラー指定)}}$
@@ -154,3 +154,60 @@ CODEOWNERSはGitHubの標準機能で使われるファイルでPRが作られ�
 
 配置場所はCODEOWNERSというファイル名で`.github/`, ルートディレクトリ, `docs/`に置くとGitHubが自動認識する  
 ファイルが複数の場所に存在する場合、GitHubはその順序でそれらを検索し、最初に見つけたファイルを使用する
+
+## dependabot
+
+依存関係の自動更新ツール。主に以下2つの機能がある。
+
+1. Dependabot version updates: 依存関係を最新に保つためのpullrequestを自動的に生成
+2. Dependabot security updates: 使われている依存関係のうち、既知のセキュリティ脆弱性があるものを更新するためのpullrequestを自動的に生成
+
+上記1,2の内2は[dependabot.yml](https://docs.github.com/ja/code-security/concepts/supply-chain-security/about-the-dependabot-yml-file)がなくても設定をOnにするだけで実行可能だが、細かく制御したいときは1,2ともに下記のような`.github/dependabot.yml`を配置必要
+
+```dependabot.yml
+# ---- Dependabot version updates関連 ----
+version: 2
+
+updates:
+  - package-ecosystem: npm # 対象のパッケージ管理システムを指定
+    directory: /frontend   # package.jsonがあるディレクトリを指定
+    schedule:              # 任意の実行間隔を指定する(daily,weekly,monthlyなど)
+      interval: daily
+      time: "07:00"
+      timezone: Asia/Tokyo
+    cooldown:                    # 公開から7日未満の版は取り込まない(PRオープン中に新しい版が混ざって作り直されるのを減らし、取り下げ・乗っ取り版も回避)
+      default-days: 7
+    open-pull-requests-limit: 6  # 最大PR作成数
+    commit-message:
+      prefix: Dependabot
+      include: scope
+    ignore:
+      - dependency-name: "*"
+        update-types:
+          - "version-update:semver-major" # メジャー更新は提案させず、必要なときに手動で上げる
+    groups:
+      
+      frontend-prod:                 # 本番/開発でまとめてPR数を抑える
+        dependency-type: production
+        exclude-patterns:            # 除外設定(この例はvue/vue-tsc)
+          - "vue"
+          - "vue-tsc"
+      frontend-dev:
+        dependency-type: development
+        exclude-patterns:
+          - "vue"
+          - "vue-tsc"
+
+# ---- ここから　Dependabot security updates関連 ----
+      frontend-security:              # セキュリティ更新は既定だと脆弱な依存ごとの個別PRになるため、ディレクトリ単位の1PRにまとめる(バージョン更新のグループとは別)
+        applies-to: security-updates
+        patterns:
+          - "*"
+```
+
+参考
+
+- [Dependabot バージョン アップデート](https://docs.github.com/ja/code-security/concepts/supply-chain-security/dependabot-version-updates)
+- [Dependabot セキュリティ アップデート](https://docs.github.com/ja/code-security/concepts/supply-chain-security/dependabot-security-updates)
+- [Dependabot セキュリティの更新の構成](https://docs.github.com/ja/code-security/how-tos/secure-your-supply-chain/secure-your-dependencies/configure-security-updates)
+
